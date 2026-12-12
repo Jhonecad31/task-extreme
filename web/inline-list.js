@@ -1,3 +1,12 @@
+function saveQuickTask(title,space,project){
+ if(!title||title.length>120)return 'Escribe un título de 1 a 120 caracteres.';
+ if(!space?.projects.includes(project)||!clientSpaceAccess(currentUser(),space))return 'No puedes crear una tarea en este proyecto.';
+ const today=todayCancun(),id=Math.max(Date.now(),...data.tasks.map(t=>t.id+1));
+ const task={id,title,project,workspaceId:space.id,createdBy:currentUserId,parentId:null,notes:[],owner:currentUser().name,assigneeIds:[currentUserId],status:'Pendiente',priority:'Media',start:today,end:today};
+ if(!persistChange(()=>data.tasks.push(task)))return 'No se pudo agregar la tarea. Revisa el estado de sincronización.';
+ event(`Se creó «${title}» · ${ownerLabel(task)}.`,space.id);
+ return '';
+}
 let quickTaskWorkspace=null,quickTaskBoard=null;
 function renderQuickTaskForm(){
  const form=$('#quick-task-form'),select=$('#quick-task-project'),space=workspace();
@@ -23,18 +32,14 @@ $('#add').onclick=()=>{
 $('#quick-task-form').onsubmit=e=>{
  e.preventDefault();
  const input=$('#quick-task-title'),error=$('#quick-task-error'),title=input.value.trim(),project=$('#quick-task-project').value;
- const showError=message=>{error.textContent=message;error.hidden=false};
- error.hidden=true;
- if(!title||title.length>120){showError('Escribe un título de 1 a 120 caracteres.');return}
- if(!workspace().projects.includes(project)||!allowedOwners().includes(currentUser().name)){showError('No puedes crear una tarea en este proyecto.');return}
- const today=todayCancun(),id=Math.max(Date.now(),...data.tasks.map(t=>t.id+1));
- const task={id,title,project,workspaceId,createdBy:currentUserId,parentId:null,notes:[],owner:currentUser().name,assigneeIds:[currentUserId],status:'Pendiente',priority:'Media',start:today,end:today};
- if(!persistChange(()=>data.tasks.push(task))){showError('No se pudo agregar la tarea. Revisa el estado de sincronización.');return}
+ const message=saveQuickTask(title,workspace(),project);
+ error.textContent=message;
+ error.hidden=!message;
+ if(message)return;
  input.value='';
  nav=project;
  $('#search').value='';
  $('#person').value='';
- event(`Se creó «${title}» · ${ownerLabel(task)}.`);
  render();
  input.focus();
 };
