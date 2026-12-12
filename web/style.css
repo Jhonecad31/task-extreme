@@ -282,3 +282,148 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--m
 .role-board-toolbar .filters { flex-wrap: wrap; }
 .dashboard-project-cell button { padding: 0; text-align: left; color: var(--green); font: inherit; font-weight: 700; }
 .dashboard-project-cell small { margin-top: 5px; }
+
+.mobile-menu-control, #mobile-menu-backdrop { display: none; }
+
+@media (max-width: 760px) {
+  .app-shell main,
+  .app-shell .personal-home,
+  .app-shell .dashboard,
+  .app-shell .audit-panel { margin-left: 0; }
+
+  .app-shell main > header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    height: auto;
+    min-height: 0;
+    padding: 10px 12px;
+  }
+  .app-shell #mobile-menu-toggle { grid-area: 1 / 1; }
+  .app-shell header > span { grid-area: 1 / 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .app-shell header > .global-search { grid-area: 2 / 1 / 3 / -1; width: 100%; min-width: 0; }
+  .app-shell header > .header-actions { grid-area: 1 / 3; gap: 7px; }
+  .app-shell .mobile-menu-control {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    background: var(--surface);
+    font-size: 22px;
+    padding: 0;
+  }
+  .app-shell #app-sidebar {
+    inset: 0 auto 0 0;
+    width: min(300px, calc(100vw - 40px));
+    padding: 16px;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 180ms ease, visibility 180ms;
+    z-index: 35;
+    overscroll-behavior: contain;
+  }
+  .app-shell.mobile-menu-open { overflow: hidden; }
+  .app-shell.mobile-menu-open #app-sidebar { visibility: visible; transform: translateX(0); }
+  .app-shell #mobile-menu-backdrop:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #10182880;
+    z-index: 34;
+  }
+  .app-shell #app-sidebar .logo { margin: 0 48px 12px 0; }
+  .app-shell #app-sidebar .logo b { display: block; }
+  .app-shell #app-sidebar .navtitle { display: flex; }
+  .app-shell #app-sidebar nav, .app-shell #app-sidebar .profile { display: flex; }
+  .app-shell #app-sidebar nav { flex-direction: column; }
+  .app-shell #app-sidebar .profile .avatar { display: inline-flex; }
+  .app-shell #app-sidebar #project-menu { max-height: none; overflow: visible; }
+  .app-shell #app-sidebar button,
+  .app-shell #app-sidebar select,
+  .app-shell #app-sidebar .profile { min-height: 44px; font-size: 13px; }
+  .app-shell #app-sidebar #mobile-menu-close { position: absolute; top: 16px; right: 16px; font-size: 25px; }
+  .app-shell #app-sidebar nav button[hidden] { display: none; }
+
+  .app-shell .boardtop { flex-wrap: wrap; gap: 10px; }
+  .app-shell .toolbar .filters { display: flex; flex-wrap: wrap; width: 100%; gap: 8px; }
+  .app-shell .toolbar .filters > :is(input, select) { flex: 1 1 135px; width: 100%; max-width: 100%; min-width: 0; }
+  .app-shell .quick-task-fields { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .app-shell .quick-task-fields > * { min-width: 0; max-width: 100%; }
+  .app-shell .quick-task-fields button { min-height: 44px; }
+  .app-shell .filters :is(input,select), .app-shell .quick-task-fields :is(input,select), .app-shell dialog :is(input,select,textarea) { font-size: 16px; }
+  .app-shell .role-task-pagination { flex-wrap: wrap; }
+
+  .app-shell .task-tree-table {
+    display: block;
+    padding: 10px;
+    white-space: normal;
+  }
+  .app-shell .task-tree-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .app-shell .task-tree-table tbody { display: contents; }
+  .app-shell .task-tree-table tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .app-shell .task-tree-table tr:last-child { margin-bottom: 8px; }
+  .app-shell .task-tree-table td {
+    display: block;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .app-shell .task-tree-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .app-shell .task-tree-table .task-list-check { position: absolute; top: 15px; left: 12px; }
+  .app-shell .task-tree-table .task-list-title {
+    grid-column: 1 / -1;
+    padding: 0 0 8px 29px;
+    border-bottom: 1px solid var(--line);
+  }
+  .app-shell .task-tree-title > div { min-width: 0; }
+  .app-shell .task-tree-table .taskname { max-width: 100%; font-size: 14px; overflow-wrap: anywhere; }
+  .app-shell .task-tree-table .task-list-owners,
+  .app-shell .task-tree-table .task-list-actions,
+  .app-shell .task-tree-table .custom-column-cell,
+  .app-shell .task-tree-table .dashboard-project-cell { grid-column: 1 / -1; }
+  .app-shell .task-tree-table .inline-status,
+  .app-shell .task-tree-table .inline-task-field {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 40px;
+    padding-inline: 7px;
+    font-size: 14px;
+  }
+  .app-shell .task-tree-table .task-list-actions .updates-link { min-height: 40px; }
+  .app-shell .task-tree-table .nested-task-row { margin-left: 10px; background: var(--surface-soft); }
+  .app-shell .task-tree-table .inline-owner-picker { min-width: 0; }
+  .app-shell #updatesdialog { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell #app-sidebar { transition: none; }
+}
