@@ -1,8 +1,9 @@
-function saveQuickTask(title,space,project){
+function saveQuickTask(title,space,project,start=todayCancun(),end=start){
  if(!title||title.length>120)return 'Escribe un título de 1 a 120 caracteres.';
  if(!space?.projects.includes(project)||!clientSpaceAccess(currentUser(),space))return 'No puedes crear una tarea en este proyecto.';
- const today=todayCancun(),id=Math.max(Date.now(),...data.tasks.map(t=>t.id+1));
- const task={id,title,project,workspaceId:space.id,createdBy:currentUserId,parentId:null,notes:[],owner:currentUser().name,assigneeIds:[currentUserId],status:'Pendiente',priority:'Media',start:today,end:today};
+ if(!start||!end||start>end)return 'La fecha de entrega debe ser igual o posterior a la de elaboración.';
+ const id=Math.max(Date.now(),...data.tasks.map(t=>t.id+1));
+ const task={id,title,project,workspaceId:space.id,createdBy:currentUserId,parentId:null,notes:[],owner:currentUser().name,assigneeIds:[currentUserId],status:'Pendiente',priority:'Media',start,end};
  if(!persistChange(()=>data.tasks.push(task)))return 'No se pudo agregar la tarea. Revisa el estado de sincronización.';
  event(`Se creó «${title}» · ${ownerLabel(task)}.`,space.id);
  return '';
