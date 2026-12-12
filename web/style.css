@@ -625,12 +625,6 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--m
   body .login-card > a.secondary, .auth-card form small { font-size: 12px; }
 }
 
-.sidebar-project-context {
-  color: var(--muted);
-  overflow-wrap: anywhere;
-  font-size: 11px;
-  margin: 10px 5px 4px;
-}
 
 #private-board-dialog { width: min(800px, 95vw); max-height: 90dvh; }
 .private-task-form {
@@ -666,3 +660,19 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--m
 #department-spaces label { margin-block: 8px; }
 #department-spaces input { flex: 0 0 auto; }
 @media (max-width: 600px) { .settings-actions { grid-template-columns: minmax(0,1fr); } }
+
+.sidebar-project-group + .sidebar-project-group { margin-top: 4px; }
+.sidebar-project-group summary {
+  cursor: pointer;
+  padding: 9px 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.sidebar-project-group summary:hover, .sidebar-project-group[open] summary { background: var(--surface-soft); }
+.sidebar-project-group summary::marker { color: var(--green); }
+.sidebar-project-list { padding-left: 12px; }
+@media (max-width: 760px) {
+  #app-sidebar .sidebar-project-group summary { min-height: 44px; padding-block: 12px; }
+}

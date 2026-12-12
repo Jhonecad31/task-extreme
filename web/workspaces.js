@@ -1,10 +1,19 @@
 let entityKind='workspace';
+let projectMenuMarkup='';
 function renderProjectMenu(){
- const spaces=(canOperate()?data.workspaces.filter(canSeeWorkspace):visibleWorkspaces()).filter(space=>space.projects.length);
- $('#project-menu').innerHTML=spaces.map(space=>{
-  const heading=canOperate()?'<small class="sidebar-project-context">'+esc(data.companies.find(c=>c.id===space.companyId)?.name||'')+' / '+esc(space.name)+'</small>':'';
-  return heading+space.projects.map(project=>`<button class="project" data-nav="${esc(project)}" data-project-space="${esc(space.id)}">▦ &nbsp; ${esc(project)}</button>`).join('');
+ const menu=$('#project-menu');
+ const spaces=data.workspaces.filter(space=>canSeeWorkspace(space)&&space.projects.length);
+ const markup=spaces.map(space=>{
+  const company=data.companies.find(record=>record.id===space.companyId);
+  const heading=company?company.name+' / '+space.name:space.name;
+  const projects=space.projects.map(project=>`<button type="button" class="project" data-nav="${esc(project)}" data-project-space="${esc(space.id)}">▦ &nbsp; ${esc(project)}</button>`).join('');
+  return `<details class="sidebar-project-group" data-sidebar-space="${esc(space.id)}"><summary>${esc(heading)}</summary><div class="sidebar-project-list">${projects}</div></details>`;
  }).join('')||'<p class="no-projects">No hay departamentos disponibles.</p>';
+ if(markup===projectMenuMarkup)return;
+ const openSpaces=new Set([...menu.querySelectorAll('details[open]')].map(group=>group.dataset.sidebarSpace));
+ menu.innerHTML=markup;
+ projectMenuMarkup=markup;
+ for(const group of menu.querySelectorAll('details'))group.open=openSpaces.has(group.dataset.sidebarSpace);
 }
 
 function renderWorkspaceMenu(){if(!visibleWorkspaces().some(w=>w.id===workspaceId)){workspaceId=visibleWorkspaces()[0]?.id||null;nav=workspace().projects[0]||'Resumen'}const select=$('#workspace-select');select.innerHTML=visibleWorkspaces().map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('')||'<option value="">Sin espacios autorizados</option>';select.value=workspaceId||'';renderProjectMenu();$('#subtitle').textContent=`${company()?.name||'Sin empresas autorizadas'} · ${workspace().name}`;$('#add').disabled=!workspace().projects.length;$('#new-workspace').disabled=!companyId;$('#new-project').disabled=!workspaceId;$('#company-select').innerHTML=data.companies.filter(c=>canSeeCompany(c.id)).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')||'<option value="">Sin empresas autorizadas</option>';$('#company-select').value=companyId||'';$('#new-company').disabled=false;$('#permissions').disabled=!isAdmin();const profile=$('.profile');if(profile)profile.innerHTML=`${avatar(currentUser().name)}<span>${esc(currentUser().name)}<small>${roleLabel(currentUser().role)}</small></span>`}
