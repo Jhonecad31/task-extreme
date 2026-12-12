@@ -582,3 +582,45 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--m
   #notification-panel { position: fixed; top: 62px; right: 12px; }
   .due-alerts { top: 120px; right: 12px; }
 }
+
+@media (min-width: 1024px) {
+  body { font-size: 15px; }
+
+  aside nav button, #project-menu .project,
+  .company-picker select, .workspace-picker select, .company-picker .updates-link, .workspace-picker .updates-link, .profile,
+  .heading p, .boardtop, #tabs button, .role-board-views button,
+  .role-task-tabs button, .primary, .global-search-field input,
+  .filters input, .filters select, .inline-status, .inline-task-field,
+  .updates-link, .calendar-task {
+    font-size: 13px;
+  }
+  header,
+  .home-controls label, .home-controls select,
+  .task-tree-table td, .task-tree-table .taskname, .kanban-task-title,
+  dialog input, dialog select, dialog textarea,
+  .comment-body, .personal-event p, .notification-task, .notification-event {
+    font-size: 14px;
+  }
+  .task-tree-table th, .tag, .boardfoot, .profile small,
+  .role-home-stats .stat small, .global-result small,
+  .calendar-options label,
+  dialog small, .personal-event .owner small, .notification-event small {
+    font-size: 12px;
+  }
+  .stat label, dialog label, .report-card p, dialog p,
+  .update-entry .owner, .personal-event .owner {
+    font-size: 13px;
+  }
+  .role-home-stats .stat strong { font-size: 27px; }
+  .report-card h2, .role-activities .boardtop h2 { font-size: 18px; }
+  .task-tree-table .taskname, .comment-body { line-height: 1.5; }
+  .task-tree-table .inline-task-field { max-width: 160px; }
+
+  #loginform > label, #passwordform > label,
+  body .login-card > p, body .login-card .login-cta,
+  #passwordform .primary { font-size: 14px; }
+  #loginform input, #passwordform input { font-size: 15px; }
+  body .login-card .login-info p,
+  body .login-card .login-help, body .login-card .login-safe,
+  body .login-card > a.secondary, .auth-card form small { font-size: 12px; }
+}
