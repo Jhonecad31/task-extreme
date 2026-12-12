@@ -142,3 +142,41 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--m
 #loginform>.login-cta{margin:4px 0 0}
 #passwordform>.primary{justify-self:start}
 .auth-card>a:last-child{display:block;margin-top:22px;color:var(--green)}.login-cta{width:100%}#loginerror,#passworderror,#access-error,#logouterror{color:#bd655b;font-size:12px}#account-access-dialog{max-width:650px}#account-access-dialog>p{line-height:1.8}
+
+#taskdialog {
+  padding: 0;
+  max-height: calc(100dvh - 24px);
+}
+#taskform {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 26px);
+}
+#taskform > .sectionhead,
+.task-form-fields,
+.task-form-actions {
+  padding-inline: clamp(14px, 4vw, 26px);
+}
+#taskform > .sectionhead {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line);
+}
+#taskform > .sectionhead h2 {
+  margin-block: 12px;
+}
+.task-form-fields {
+  min-height: 0;
+  overflow-y: auto;
+}
+.task-form-actions {
+  flex-shrink: 0;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+#task-form-error {
+  margin: 0 0 8px;
+  color: #b42318;
+}
+:root[data-theme="dark"] #task-form-error {
+  color: #fda29b;
+}
