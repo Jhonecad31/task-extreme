@@ -129,7 +129,7 @@ function openCalendarTask(scope, iso) {
   const select = document.querySelector('#calendar-task-project');
   select.innerHTML = projects.map(({space,project,key})=>`<option value="${esc(key)}">${esc(project)} · ${esc(space.name)} · ${esc(data.companies.find(c=>c.id===space.companyId)?.name||'')}</option>`).join('');
   if (scope === 'dashboard') {
-    const preferred = projects.find(item=>item.key===roleTaskProject)||projects.find(item=>item.key===roleQuickDestination);
+    const preferred = projects.find(item=>roleDepartmentKey(item.space.companyId,item.project)===roleTaskProject)||projects.find(item=>item.key===roleQuickDestination);
     if (preferred) select.value = preferred.key;
   }
   const start = document.querySelector('#calendar-task-start');

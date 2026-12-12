@@ -13,7 +13,7 @@ function globalSearchRecords(query,updates=[]){
  }
  for(const u of data.users.filter(u=>u.id===currentUserId||clientPeerVisible(currentUser(),u))){if(searchContains(query,u.name,u.email,u.job,roleLabel(u.role)))rows.push({kind:'user',id:u.id,title:u.name,detail:`Persona · ${u.job||roleLabel(u.role)}`,icon:'◉'})}
  for(const c of companies)if(searchContains(query,c.name))rows.push({kind:'company',id:c.id,title:c.name,detail:'Empresa · Ver espacios de trabajo',icon:'▦'});
- for(const w of spaces){if(searchContains(query,w.name))rows.push({kind:'workspace',id:w.id,title:w.name,detail:`Espacio de trabajo · ${companies.find(c=>c.id===w.companyId)?.name||''}`,icon:'◫'});for(const project of w.projects||[])if(searchContains(query,project))rows.push({kind:'project',id:w.id,project,title:project,detail:`Proyecto · ${context(w)}`,icon:'▥'})}
+ for(const w of spaces){if(searchContains(query,w.name))rows.push({kind:'workspace',id:w.id,title:w.name,detail:`Espacio de trabajo · ${companies.find(c=>c.id===w.companyId)?.name||''}`,icon:'◫'});for(const project of w.projects||[])if(searchContains(query,project))rows.push({kind:'project',id:w.id,project,title:project,detail:`Departamento · ${context(w)}`,icon:'▥'})}
  for(const update of updates){if(update.deletedAt||!taskIds.has(update.taskId))continue;const t=tasks.find(t=>t.id===update.taskId),names=(update.files||[]).map(f=>f.name);if(searchContains(query,update.text,names))rows.push({kind:'comment',id:t.id,key:update.id,title:update.text||names.join(', '),detail:`Comentario / adjunto · ${t.title}`,icon:'☷'})}
  return rows;
 }
