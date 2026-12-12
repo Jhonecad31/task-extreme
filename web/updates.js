@@ -9,8 +9,15 @@ async function renderUpdates(){const id=updatesTask;$('#updatesfeed').innerHTML=
 function pendingRender(){$('#pendingfiles').innerHTML=pendingAttachments.map((f,i)=>`<div class="pendingfile"><span>${esc(f.name)} · ${Math.max(1,Math.round(f.size/1024))} KB</span><button type="button" data-remove-file="${i}" aria-label="Quitar ${esc(f.name)}">×</button></div>`).join('')}
 function openUpdates(id){if(updatesBusy)return;const t=data.tasks.find(t=>t.id===id);if(!t||!taskVisible(t))return;const panel=$('#updatesdialog');if(panel.open&&updatesTask===id)return;updatesTask=id;pendingAttachments=[];$('#updateform').reset();$('#updateerror').textContent='';$('#updatestask').textContent=t.title;$('#pendingfiles').innerHTML='';if($('#taskdialog').open)$('#taskdialog').close();if(!panel.open)panel.show();renderUpdates()}
 $('#taskupdates').onclick=()=>{if(!editing){toast('Guarda la tarea para agregar actualizaciones.');return}openUpdates(editing)};
-$('#close-updates').onclick=()=>{if(!updatesBusy)$('#updatesdialog').close()};
-$('#updatesdialog').addEventListener('keydown',e=>{if(e.key==='Escape'&&!updatesBusy){e.preventDefault();$('#updatesdialog').close()}});
+function closeUpdatesPanel(){
+ if(!updatesBusy)$('#updatesdialog').close();
+}
+$('#close-updates').onclick=closeUpdatesPanel;
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.defaultPrevented||!$('#updatesdialog').open||document.querySelector('dialog:modal')||document.body.classList.contains('mobile-menu-open'))return;
+ e.preventDefault();
+ closeUpdatesPanel();
+});
 $('#backtask').onclick=()=>{if(updatesBusy)return;const id=updatesTask,task=data.tasks.find(t=>t.id===id);if(!task||!taskVisible(task))return;$('#updatesdialog').close();if(task.workspaceId!==workspaceId)selectWorkspace(task.workspaceId);openTask(id)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-updates]');if(b){e.stopPropagation();openUpdates(+b.dataset.updates)}const remove=e.target.closest('[data-remove-file]');if(remove&&!updatesBusy){pendingAttachments.splice(+remove.dataset.removeFile,1);pendingRender()}});
 $('#updatefiles').onchange=e=>{const candidates=[...pendingAttachments,...e.target.files];e.target.value='';if(candidates.length>10){$('#updateerror').textContent='Puedes adjuntar hasta 10 archivos por actualización.';return}if(candidates.some(f=>f.size>20*1024*1024)){$('#updateerror').textContent='Cada archivo debe pesar como máximo 20 MB.';return}pendingAttachments=candidates;$('#updateerror').textContent='';pendingRender()};

@@ -18,6 +18,7 @@ try{
  await app.DB.batch([app.DB.prepare('INSERT INTO vps_credentials VALUES (?,?,0,?)').bind(admin.id,await hashPassword(password),Date.now()),...app.auditStatements(auditRecord(admin,'CREAR_ACCESO','Acceso','Administrador inicial',admin.id))]);
  assert.equal((await call('/api/auth/login','POST',{email:config.adminEmail,password},{origin:'https://evil.test'})).status,403);
  const login=await call('/api/auth/login','POST',{email:'ADMIN@example.test',password});assert.equal(login.status,200);assert(login.headers.get('set-cookie').includes('HttpOnly'));assert(login.headers.get('set-cookie').includes('SameSite=Lax'));const adminCookie=cookie;
+ const adminTask=await call('/api/private-tasks','POST',{title:'Plan privado del administrador',status:'Pendiente'});assert.equal(adminTask.status,201);
  let current=(await call('/api/state')).body;assert.equal(current.state.users.length,1);assert.equal(current.state.tasks.length,0);assert.equal(current.state.companies.length,0);
  current.state.users.push({id:'agent',name:'Agente Nuevo',email:'agente@example.test',role:'agent',createdBy:admin.id,grants:{},agentAssignments:[]});current.state.users.push({id:'manager',name:'Gerente Nuevo',email:'gerente@example.test',role:'manager',createdBy:admin.id,grants:{},agentAssignments:[]});
  let r=await call('/api/state','POST',current);assert.equal(r.status,200);
@@ -29,11 +30,25 @@ try{
  assert.equal((await call('/api/state')).status,428);assert.equal((await call('/espacios')).headers.get('location'),config.origin+'/cambiar-contrasena');
  assert.equal((await call('/api/auth/password','POST',{currentPassword:'incorrecta',newPassword:'Otra-clave-segura-123'})).status,401);
  assert.equal((await call('/api/auth/password','POST',{currentPassword:password,newPassword:'Otra-clave-segura-123'})).status,200);
+ assert.equal((await call('/api/private-tasks')).status,403);
  const agentCookie=cookie;assert.equal((await call('/api/state')).status,200);assert.equal((await call('/api/auth/accounts')).status,403);assert.equal((await call('/api/auth/accounts/manager/password','POST',{password})).status,403);
  current=(await call('/api/state')).body;current.state.users.push({id:'intruso',name:'Intruso',role:'agent',grants:{},email:'intruso@example.test'});assert.equal((await call('/api/state','POST',current)).status,403);
  cookie=temporaryCookie;assert.equal((await call('/api/state')).status,401);
  cookie=adminCookie;await call('/api/auth/accounts/agent/password','POST',{password});cookie=agentCookie;assert.equal((await call('/api/state')).status,401);
  cookie='';await call('/api/auth/login','POST',{email:'gerente@example.test',password});await call('/api/auth/password','POST',{currentPassword:password,newPassword:'Gerente-nueva-clave-123'});assert.equal((await call('/api/auth/accounts')).status,403);assert.equal((await call('/api/auth/accounts/agent/password','POST',{password})).status,403);
+ const managerCookie=cookie;
+ assert.equal((await call('/api/private-tasks')).body.tasks.length,0);
+ const managerTask=await call('/api/private-tasks','POST',{title:'Plan privado del gerente',status:'Pendiente',due_date:'2027-01-08'});
+ assert.equal(managerTask.status,201);
+ assert.equal((await call('/api/private-tasks','PATCH',{id:adminTask.body.id,version:1,title:'Cambio indebido',status:'Completada'})).status,404);
+ assert.equal((await call('/api/private-tasks','PATCH',{id:managerTask.body.id,version:1,title:'Plan del gerente',status:'En curso'})).status,200);
+ assert.equal((await call('/api/private-tasks','PATCH',{id:managerTask.body.id,version:1,title:'Conflicto',status:'Pausada'})).status,409);
+ assert.equal((await call('/api/private-tasks')).body.tasks[0].status,'En curso');
+ cookie=adminCookie;
+ assert.equal((await call('/api/private-tasks')).body.tasks[0].title,'Plan privado del administrador');
+ assert.equal((await call('/api/private-tasks','PATCH',{id:managerTask.body.id,version:2,title:'Cambio indebido',status:'Completada'})).status,404);
+ assert(!JSON.stringify((await call('/api/state')).body).includes('Plan privado del administrador'));
+ cookie=managerCookie;
  // Email changes in profiles become login identifiers while credentials remain tied to user IDs.
  cookie=adminCookie;current=(await call('/api/state')).body;current.state.users.find(u=>u.id==='agent').email='nuevo@example.test';assert.equal((await call('/api/state','POST',current)).status,200);
  cookie='';assert.equal((await call('/api/auth/login','POST',{email:'agente@example.test',password})).status,401);assert.equal((await call('/api/auth/login','POST',{email:'nuevo@example.test',password})).status,200);

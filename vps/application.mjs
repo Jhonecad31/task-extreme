@@ -409,6 +409,46 @@ export async function createApplication(config) {
           return Response.redirect(origin + "/cambiar-contrasena", 302);
         }
       }
+      if (path === "/api/private-tasks") {
+        const eligible = user => ["principal", "manager"].includes(user?.role);
+        if (!eligible(actor)) throw error(403, "No tienes acceso a un tablero privado.");
+        if (method === "GET") {
+          const tasks = sql.prepare(
+            "SELECT id, title, status, due_date, version FROM vps_private_tasks WHERE owner_id=? ORDER BY due_date IS NULL, due_date, title"
+          ).all(actor.id);
+          return response({ tasks });
+        }
+        if (method !== "POST" && method !== "PATCH") throw error(405, "Método no permitido.");
+        const input = await bodyJson(request);
+        const fresh = sessionFrom(request, (await loadState(env)).data);
+        if (!fresh || fresh.must_change || !eligible(fresh.user)) throw error(403, "Tu acceso al tablero cambió.");
+        const title = typeof input?.title === "string" ? input.title.trim() : "";
+        const dueDate = input?.due_date || null;
+        const status = input?.status;
+        const date = typeof dueDate === "string" ? new Date(dueDate + "T00:00:00Z") : null;
+        if (!title || title.length > 120 || !["Pendiente", "En curso", "En revisión", "Pausada", "Completada"].includes(status))
+          throw error(400, "Indica un título y un estado válidos.");
+        if (dueDate !== null && (!date || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || !Number.isFinite(+date) || date.toISOString().slice(0,10) !== dueDate))
+          throw error(400, "Indica una fecha de entrega válida.");
+        const owner = fresh.user.id;
+        if (method === "POST") {
+          const id = randomBytes(16).toString("hex");
+          sql.prepare("INSERT INTO vps_private_tasks(id, owner_id, title, status, due_date) VALUES(?,?,?,?,?)")
+            .run(id, owner, title, status, dueDate);
+          return response({ id }, 201);
+        }
+        if (typeof input.id !== "string" || !/^[a-f0-9]{32}$/.test(input.id) || !Number.isSafeInteger(input.version))
+          throw error(400, "Actividad no válida.");
+        const change = sql.prepare(
+          "UPDATE vps_private_tasks SET title=?, status=?, due_date=?, version=version+1 WHERE id=? AND owner_id=? AND version=?"
+        ).run(title, status, dueDate, input.id, owner, input.version);
+        if (!change.changes) {
+          const own = sql.prepare("SELECT id FROM vps_private_tasks WHERE id=? AND owner_id=?").get(input.id, owner);
+          if (!own) throw error(404, "Actividad no encontrada.");
+          throw error(409, "La actividad cambió en otra sesión. Vuelve a abrir el tablero.");
+        }
+        return response({ ok: true });
+      }
       if (path === "/login" && session)
         return Response.redirect(
           origin + (session.must_change ? "/cambiar-contrasena" : "/espacios"),
