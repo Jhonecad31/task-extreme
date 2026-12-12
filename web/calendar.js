@@ -45,7 +45,11 @@ function calendarDestinations(scope) {
 }
 
 function calendarEvents(records) {
-  return records.map(task => `<button type="button" class="calendar-task" data-updates="${task.id}">${tag(task.status,task)}<span>${esc(task.title)}<small>${esc(task.project)}</small></span></button>`).join('');
+  return records.map(task => {
+    const {label,color} = statusAppearance(task.status,task);
+    const description = `${task.title} · ${label}`;
+    return `<button type="button" class="calendar-task" data-updates="${task.id}" style="background-color:${color};color:${optionTextColor(color)}" title="${esc(description)}" aria-label="${esc(description)}">${esc(task.title)}</button>`;
+  }).join('');
 }
 function renderTaskCalendar(tasks, scope) {
   const state = calendarState[scope];
