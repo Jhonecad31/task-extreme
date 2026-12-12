@@ -6,4 +6,4 @@ const basePermissionUI=taskPermissionUI;taskPermissionUI=function(task){basePerm
 for(const task of data.tasks)if(!Array.isArray(task.assigneeIds))task.assigneeIds=data.users.filter(u=>u.name===task.owner).map(u=>u.id);
 save();render();
 
-document.addEventListener('click',e=>{const button=e.target.closest('[data-toggle-subtasks]');if(!button)return;const id=Number(button.dataset.toggleSubtasks);expandedTaskRows.set(id,button.getAttribute('aria-expanded')!=='true');render();const replacement=document.querySelector(`[data-toggle-subtasks="${id}"]`);replacement?.focus()});
+document.addEventListener('click',e=>{const button=e.target.closest('[data-toggle-subtasks]');if(!button)return;const id=Number(button.dataset.toggleSubtasks);expandedTaskRows.set(id,button.getAttribute('aria-expanded')!=='true');const dashboard=button.closest('#personal-home');if(dashboard)renderPersonalHome();else render();const replacement=(dashboard||$('#view')).querySelector(`[data-toggle-subtasks="${id}"]`);replacement?.focus()});
