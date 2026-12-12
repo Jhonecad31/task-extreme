@@ -89,7 +89,7 @@ function renderTaskCalendar(tasks, scope) {
    ${weekdays}
    <div class="calendar-days calendar-${state.period==='day'?'single':state.period}">
     ${days.map(({date,iso,records})=>`<div class="calendar-day ${iso===today?'calendar-today':''} ${state.period==='month'&&date.getUTCMonth()!==anchor.getUTCMonth()?'calendar-other-month':''}">
-      <button type="button" class="calendar-date" data-calendar-add="${iso}" ${canAdd?'':'disabled'} aria-label="Agregar tarea el ${esc(calendarFormat.day.format(date))}" ${iso===today?'aria-current="date"':''}>
+      <button type="button" class="calendar-date" data-calendar-add="${iso}" ${canAdd&&iso>=today?'':'disabled'} aria-label="${esc((canAdd&&iso>=today?'Agregar tarea el ':'')+calendarFormat.day.format(date))}" ${iso===today?'aria-current="date"':''}>
        ${state.period==='month'?date.getUTCDate():esc(calendarFormat.day.format(date))}
       </button>
       <div class="calendar-day-tasks">${calendarEvents(records)}</div>
@@ -108,7 +108,20 @@ function refreshCalendar(scope, focusSelector) {
 
 const calendarDialog = document.querySelector('#calendar-task-dialog');
 let calendarCreateScope;
+function updateCalendarAssignees() {
+  const projectKey = document.querySelector('#calendar-task-project').value;
+  const destination = calendarDestinations(calendarCreateScope).find(item=>item.key===projectKey);
+  const select = document.querySelector('#calendar-task-assignee');
+  const previous = select.value;
+  const owners = destination ? data.users.filter(user=>clientEligibleOwner(user,destination.space)) : [];
+  select.innerHTML = owners.map(user=>`<option value="${esc(user.id)}">${esc(user.name)}</option>`).join('');
+  select.value = owners.some(user=>user.id===previous)?previous:currentUserId;
+}
+document.querySelector('#calendar-task-project').addEventListener('change',updateCalendarAssignees);
+
 function openCalendarTask(scope, iso) {
+  const today = todayCancun();
+  if (iso<today) return;
   const projects = calendarDestinations(scope);
   if (!projects.length) return;
   calendarCreateScope = scope;
@@ -119,8 +132,12 @@ function openCalendarTask(scope, iso) {
     const preferred = projects.find(item=>item.key===roleTaskProject)||projects.find(item=>item.key===roleQuickDestination);
     if (preferred) select.value = preferred.key;
   }
-  document.querySelector('#calendar-task-start').value = iso;
-  document.querySelector('#calendar-task-end').value = iso;
+  const start = document.querySelector('#calendar-task-start');
+  const end = document.querySelector('#calendar-task-end');
+  start.min = end.min = today;
+  start.value = end.value = iso;
+  document.querySelector('#calendar-task-assignee').value = '';
+  updateCalendarAssignees();
   document.querySelector('#calendar-task-error').textContent = '';
   calendarDialog.showModal();
 }
@@ -132,7 +149,8 @@ document.querySelector('#calendar-task-form').addEventListener('submit', event =
   const target = calendarDestinations(calendarCreateScope).find(item=>item.key===projectKey);
   const start = document.querySelector('#calendar-task-start').value;
   const end = document.querySelector('#calendar-task-end').value;
-  const error = saveQuickTask(title,target?.space,target?.project,start,end);
+  const assigneeId = document.querySelector('#calendar-task-assignee').value;
+  const error = start<todayCancun() ? 'Elige una fecha de elaboración desde hoy en adelante.' : saveQuickTask(title,target?.space,target?.project,start,end,assigneeId);
   document.querySelector('#calendar-task-error').textContent = error;
   if (error) return;
   const state = calendarState[calendarCreateScope];
@@ -142,8 +160,10 @@ document.querySelector('#calendar-task-form').addEventListener('submit', event =
   toast('Tarea agregada al calendario');
 });
 document.addEventListener('click', event => {
-  const button = event.target.closest('[data-calendar-command], [data-calendar-add]');
-  if (!button) return;
+  const control = event.target.closest('button');
+  const button = control?.matches('[data-calendar-command], [data-calendar-add]') ? control :
+    !control && event.target.closest('.calendar-day')?.querySelector('[data-calendar-add]:not(:disabled)');
+  if (!button || button.disabled) return;
   const scope = button.closest('[data-calendar]').dataset.calendar;
   if (button.dataset.calendarAdd) {
     openCalendarTask(scope, button.dataset.calendarAdd);

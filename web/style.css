@@ -465,6 +465,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--m
   text-transform: capitalize;
   overflow-wrap: anywhere;
 }
+.calendar-date:disabled { color: var(--muted); cursor: default; }
 .calendar-date:not(:disabled):hover { background: var(--accent-soft); border-radius: 6px; }
 .calendar-date[aria-current] { background: var(--accent-soft); border-radius: 6px; }
 .calendar-task {
