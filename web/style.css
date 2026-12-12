@@ -277,3 +277,8 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--m
   border-top: 1px solid var(--line);
   border-radius: 0;
 }
+
+.role-board-toolbar #role-task-project { max-width: min(100%, 250px); }
+.role-board-toolbar .filters { flex-wrap: wrap; }
+.dashboard-project-cell button { padding: 0; text-align: left; color: var(--green); font: inherit; font-weight: 700; }
+.dashboard-project-cell small { margin-top: 5px; }
